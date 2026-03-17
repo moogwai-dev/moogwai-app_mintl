@@ -1,0 +1,72 @@
+
+
+<!-- app_mintl/welcomepage -->
+
+<div class="container">
+    <div class="row moogwai">
+        <div class="col moogwai-box">
+            {{#str}}mintlwelcometext, app_mintl{{/str}}
+        </div>
+        <div class="col general-box">
+            <h2>Unregistered users will...</h2>
+            <ul>
+            <li>Download lang packs</li>
+            <li>Access to Mintl API to install lang base packs in their Moogwai based integrations</li>
+            </ul>
+        </div>
+        <div class="col general-box">
+            <h2>Registered users will...</h2>
+            <ul>
+            <li>Acces to langpack editors to help fixing missing strings or IA hallucinations</li>
+            <li>Submit their own contributive component languages for translating to supported languages</li>
+            <li>Access to Mintl API to install lang base packs in their Moogwai based integrations</li>
+            </ul>
+            {{#notloggedin}}
+            <div class="container">
+                <div class="row">
+                {{{loginbutton}}} {{{registerbutton}}}
+                </div>
+            </div>
+            {{/notloggedin}}
+        </div>
+    </div>
+</div>
+<div class="d-flex container">
+    <div class="row moogwai">
+        <div class="col ml-3 mr-3">
+            <div class="moogwai-box text-center p-3">
+                <h2>Langpacks</h2>
+                <h4>Download a language pack for your language</h4>
+                <a href="/app/mintl/langpacks.php" class="btn btn-primary">Go !</a>
+            </div>
+        </div>
+        <div class="col ml-3 mr-3">
+            <div class="moogwai-box text-center p-3">
+                <h2>Build processes</h2>
+                <h4>Follow Moogwai langpack build processes.</h4>
+                <a href="/app/mintl/processqueue.php" class="btn btn-primary">Go !</a>
+            </div>
+        </div>
+        <div class="col ml-3 mr-3">
+            <div class="moogwai-box text-center p-3">
+                <h2>{{#str}}contribzone, app_mintl{{/str}}</h2>
+                <h4>{{#str}}contribzone_help, app_mintl{{/str}}</h4>
+                {{#isloggedin}}
+                {{^iscontributor}}
+                <p>{{#str}}applyforcontributionrole, app_mintl{{/str}}<br/>
+                 {{{contributorapplybutton}}}</p>
+                {{/iscontributor}}
+                {{#iscontributor}}
+                <a href="/app/mintl/contribs.php" class="btn btn-primary">Go !</a>
+                {{/iscontributor}}
+                {{/isloggedin}}
+                {{^isloggedin}}
+                <p>{{#str}}signupforlang, app_mintl{{/str}}<br/>
+                 {{{contributorsignupbutton}}}</p>
+                {{/isloggedin}}
+            </div>
+        </div>
+    </div
+</div>
+
+<!-- /app_mintl/welcomepage -->

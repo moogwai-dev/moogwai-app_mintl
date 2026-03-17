@@ -1,0 +1,41 @@
+
+<!-- app_mintl/ProcessQueue -->
+
+<div id="process_queue" class="mintl-processes container">
+    {{#tasks}}
+    <div id="mintl-process-{{id}}" class="mintl-task row">
+        <div class="col">
+            <img class="flagicon" src="{{langflagurl}}">
+        </div>
+        <div class="col">
+            {{lang}}
+        </div>
+        <div class="col">
+            {{{stateicon}}} {{state}}
+        </div>
+        <div class="col text-right pr-3">
+            {{{commands}}}
+        </div>
+        <div class="col text-right pr-3">
+            <div id="mintl-process-steps" class="mintl-task d-flex flex-row flex-start">
+                {{#steps}}
+                    <div class="mintl-step d-flex flex-column mr-1">
+                        <div class="mintl-step-name small">
+                            {{{skiplink}}} {{{playlink}}} {{stepname}}
+                        </div>
+                        <div class="mintl-step-progress">
+                            {{{stepprogress}}}
+                        </div>
+                    </div>
+                {{/steps}}
+            </div>
+        </div>
+    </div>
+    {{/tasks}}
+    {{^tasks}}
+    <div>{{{notaskscheduled}}}</div>
+    {{/tasks}}
+    <div class="mintl-add-task mt-3">{{{addtaskbutton}}}</div>
+</div>
+
+<!-- /app_mintl/ProcessQueue -->

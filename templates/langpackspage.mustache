@@ -1,0 +1,76 @@
+
+
+<!-- app_mintl/langpackspage -->
+<br>
+<br>
+<div class="container">
+    <div class="row moogwai">
+        <div class="col moogwai-box">
+            <p>Moogwai let you install langpacks from central administration, pursuant your web server can
+            get the lang packs using Curl outgoing requests.</p>
+            <p>If not, you can download the pack archive directly from the language list, and unzip it into the <code>lang</code>
+            directory of moogwai's <code>dataroot</code> location.</p>
+        </div>
+        <div class="col general-box">
+            <h2>Contributor's zone</h2>
+
+            {{#iscontributor}}
+            {{#isloggedin}}
+            <p></p>
+            {{/isloggedin}}
+            {{^isloggedin}}
+            <p>First log in into your account : {{{loginbutton}}}</p>
+            {{/isloggedin}}
+            {{/iscontributor}}
+            {{^iscontributor}}
+            <p>Apply for a Translator Contributor role : {{{contributorapplybutton}}}</p>
+            {{/iscontributor}}
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="row moogwai">
+        <div class="col">
+            <h2>Available languages</h2>
+
+            <div class="d-flex flex-column">
+                <div class="container">
+                    <div class="row mintl-lang">
+                        <div class="col">
+                            <img src="{{countryflagurlen}}" class="flagicon" />&nbsp;&nbsp;EN - {{langen}}
+                        </div>
+                        <div class="col text-right">
+                            {{{statusiconen}}} {{{statusen}}} 
+                        </div>
+                        <div class="col text-right">
+                            {{{fillratiobaren}}} <span class="mintl-good">100%</span>
+                        </div>
+                    </div>
+                </div>
+                {{#languages}}
+                <div class="container">
+                    <div class="row mintl-lang">
+                        <div class="col">
+                            <img src="{{countryflagurl}}" class="flagicon" />&nbsp;&nbsp;
+                            {{^downloadurl}}
+                            {{langcode}} - {{lang}}
+                            {{/downloadurl}}
+                            {{#downloadurl}}
+                            <a href="{{{downloadurl}}}" target="_blank">{{langcode}} - {{lang}}</a>
+                            {{/downloadurl}}
+                        </div>
+                        <div class="col text-right">
+                            {{{statusicon}}} {{{status}}} 
+                        </div>
+                        <div class="col text-right d-flex">
+                            {{> app_mintl/strings_distribution_bar }} <span class="{{fillratioclass}}">{{{fillratio}}}%</span>
+                        </div>
+                    </div>
+                </div>
+                {{/languages}}
+            </div>
+        </div>
+    </div
+</div>
+
+<!-- /app_mintl/langpackspage -->

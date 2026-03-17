@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="app/mintl/db" VERSION="20250114" COMMENT="XMLDB file for core Mintl App tables"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="app_mintl_area" COMMENT="an area that manages one langpack for one language">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="lang" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="status" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" COMMENT="Area pack lifecycle state"/>
+        <FIELD NAME="downloads" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="How many downloads"/>
+        <FIELD NAME="stringscount" TYPE="int" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="All strings count"/>
+        <FIELD NAME="sourcecount" TYPE="int" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="Strings from source"/>
+        <FIELD NAME="iacount" TYPE="int" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="Strings from IA"/>
+        <FIELD NAME="contribcount" TYPE="int" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="Strings from contributors"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" COMMENT="Last package date"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="ix_langid" UNIQUE="true" FIELDS="lang"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="app_mintl_component" COMMENT="Registered component.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="128" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="version" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="Component version"/>
+        <FIELD NAME="variant" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="If component has several variants"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="ix_componentid" UNIQUE="true" FIELDS="name,version,variant"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="app_mintl_component_string" COMMENT="A single registered string in a component">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="lang" TYPE="char" LENGTH="2" NOTNULL="true" SEQUENCE="false" COMMENT="language of Area" />
+        <FIELD NAME="componentid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="" />
+        <FIELD NAME="stringid" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="master" TYPE="text" LENGTH="small" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="score" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="source" TYPE="char" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="'ia', 'files', 'mintl'"/>
+        <FIELD NAME="locked" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="validated" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="ix_component_area_key" UNIQUE="true" FIELDS="componentid,lang,stringid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="app_mintl_ref_string" COMMENT="A table to load moogwai reference strings">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="componentid" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="" />
+        <FIELD NAME="stringid" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="original" TYPE="text" LENGTH="small" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+
+      <INDEXES>
+        <INDEX NAME="ix_component_key" UNIQUE="true" FIELDS="componentid, stringid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="app_mintl_process_task" COMMENT="Image of a langpack running process">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="areaid" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" COMMENT="" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Triggered by" />
+        <FIELD NAME="state" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="currentstepid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="globalprogress" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timestarted" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timelastactivity" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+
+      <INDEXES>
+        <INDEX NAME="ix_component_key" UNIQUE="true" FIELDS="areaid"/>
+        <INDEX NAME="ix_user_key" UNIQUE="false" FIELDS="userid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="app_mintl_process_step" COMMENT="Image of a langpack running task's step">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="taskid" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" COMMENT="The task we are a step of" />
+        <FIELD NAME="stepclass" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Step class" />
+        <FIELD NAME="progress" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" COMMENT="Step progress in %" />
+        <FIELD NAME="timestarted" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timelastactivity" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+
+      <INDEXES>
+        <INDEX NAME="ix_task_ix" UNIQUE="false" FIELDS="taskid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="app_mintl_apply_request" COMMENT="Temporary data store to manage contribution offers">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="type" TYPE="char" LENGTH="12" NOTNULL="true" SEQUENCE="false" COMMENT="signup or apply" />
+        <FIELD NAME="data" TYPE="text" LENGTH="small" NOTNULL="true" SEQUENCE="false" COMMENT="Submitted data for appliance" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timeapproved" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="timerejected" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="comment" TYPE="text" LENGTH="small" NOTNULL="true" SEQUENCE="false" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+
+      <INDEXES>
+        <INDEX NAME="ix_task_ix" UNIQUE="false" FIELDS="taskid"/>
+      </INDEXES>
+    </TABLE>
+
+  </TABLES>
+</XMLDB>

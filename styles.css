@@ -1,0 +1,60 @@
+.flagicon {
+    width: 40px;
+}
+
+.row.mintl-lang {
+    margin-top: 10px;
+}
+
+.icon.mintl-step-progress {
+    width: 78px;
+}
+
+.mintl-task:not(:first-child) {
+    margin-top: 1em;
+}
+
+.mintl-poor {
+    background-color: #e67e22;
+    color: white;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.mintl-mature {
+    background-color: #f1c40f;
+    color: black;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.mintl-good {
+    background-color:  #27ae60 ;
+    color: white;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.mintl-source {
+    display: inline-block;
+    background-color: #bb8fce;
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+}
+
+.mintl-ai {
+    display: inline-block;
+    background-color: #f7dc6f;
+}
+
+.mintl-contrib {
+    display: inline-block;
+    background-color: #48c9b0;
+}
+
+.mintl-missing {
+    display: inline-block;
+    background-color: #d5dbdb;
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
