@@ -86,7 +86,7 @@ class load_strings_from_files_step extends step_base {
                     'key' => $key,
                 ];
                 if (!$DB->record_exists(self::TEMPTABLE, $params)) {
-                    $record = new StdClass;
+                    $record = new StdClass();
                     $record->areaid = $areaid;
                     $record->componentfileid = $componentfile->id;
                     $record->key = $key;

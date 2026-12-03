@@ -85,7 +85,7 @@ if ($data = $wizard->get_data()) {
         // validation and send notification to admins.
 
         // Store into appliance table.
-        $applyrecord = new StdClass;
+        $applyrecord = new StdClass();
         // Use signup when asking for a nex account. "Apply if already logged in.
         $applyrecord->type = (!empty($data->signup)) ? 'signup' : 'apply';
         $applyrecord->data = json_encode($data);

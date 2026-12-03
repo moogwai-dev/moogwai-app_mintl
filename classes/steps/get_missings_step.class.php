@@ -84,7 +84,13 @@ class get_missings_step extends step_base {
                         echo "Query $i: \"$original\" <br/>";
                     }
                     $langcode = $this->task->get_langcode();
-                    $missing->master = $deepl->query($original, $deepl->transcode($langcode));
+                    $translation = $deepl->query($original, $deepl->transcode($langcode));
+                    if ($translation === null) {
+                        // Embedded variables were not preserved : keep the string missing rather than storing a bad one.
+                        echo "Skipped {$missing->stringid} : embedded variables were not preserved.<br/>\n";
+                        continue;
+                    }
+                    $missing->master = $translation;
                     if ($this->verbose) {
                         echo "Response: \"{$missing->master}\" <br/>";
                     }

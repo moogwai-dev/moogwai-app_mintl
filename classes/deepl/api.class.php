@@ -4,6 +4,7 @@
 namespace app_mintl\deepl;
 
 use app_mintl\exceptions\MintlException;
+use app_mintl\placeholder_guard;
 use moogwai_backoffice\utilities\text;
 
 /**
@@ -43,6 +44,7 @@ class api {
 
     /**
      * Queries for text translation.
+     * @return string|null the translation, or null when it could not preserve the embedded variables.
      * @throws MintlTemporaryException or MintlFatalException
      */
     public function query($str, $lang) {
@@ -53,8 +55,15 @@ class api {
             'context' => 'generic web UI application purpose'
         ];
 
-        $result = $this->translator->translateText($str, 'en', $lang, $options);
-        return $result;
+        // Embedded variables ({$a->name}) are protected from the HTML handling of the service.
+        [$protected, $variables] = placeholder_guard::protect($str);
+        $result = $this->translator->translateText($protected, 'en', $lang, $options);
+        $result = placeholder_guard::restore($result, $variables);
+        if ($result === null) {
+            // A variable was lost : the result is not reliable.
+            return null;
+        }
+        return placeholder_guard::repair($str, $result);
     }
 
     /**

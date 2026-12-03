@@ -39,7 +39,7 @@ function app_mintl_pluginfile($context, $filearea, $args, $forcedownload, array 
     if (!$file = $fs->get_file_by_hash(sha1($fullpath))) {
         // Try getting an old file when shop was a block.
 
-        $filerec = new Stdclass;
+        $filerec = new StdClass();
         $filerec->contextid = $context->id;
         $filerec->component = 'app_mintl';
         $filerec->filearea = $filearea;
@@ -72,33 +72,13 @@ function app_mintl_get_file_areas() {
     ];
 }
 
-function app_mintl_role_archetypes() {
-    $archetypes = [
-        'areamanager' => 'manager',
-    ];
-
-    return $archetypes;
-}
-
 /**
  * Add and register the deepl autoloader.
  */
+/*
 function app_mintl_after_config() {
     global $CFG;
     include_once($CFG->dirroot.'/app/mintl/classes/deepl/vendor/autoload.php');
 }
+*/
 
-/**
- * Provide extra libs to general classloader.
- */
-function app_mintl_loadable_libs() {
-    /*
-    $libs = [
-        'psr4namespaces' => [
-            'DeepL' => 'app/mintl/classes/deepl/vendor/deeplcom/deepl-php/src',
-        ],
-    ];
-    return $libs;
-    */
-    return [];
-}

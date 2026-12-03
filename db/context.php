@@ -13,16 +13,17 @@ $contextlevels = [
 
     'area' => [
         'contextlevel' => 1000,
-        'parentcontextlevel' => 'system',
+        'parentcontextlevel' => 'app',
         'objectclass' => '\app_mintl\Area',
         'instanciator' => 'instance',
-        'dbtable' => '',
+        'dbtable' => 'app_mintl_area',
     ],
     'plugin' => [
         'contextlevel' => 1010,
-        'parentcontextlevel' => 'area',
+        // Component axis : a component is translated in all areas, it belongs to the app, not to an area.
+        'parentcontextlevel' => 'app',
         'objectclass' => '\app_mintl\Plugin',
         'instanciator' => 'instance',
-        'dbtable' => '',
+        'dbtable' => 'app_mintl_component',
     ],
 ];

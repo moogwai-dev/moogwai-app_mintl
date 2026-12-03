@@ -4,6 +4,7 @@
 namespace app_mintl;
 
 use stdClass;
+use Exception;
 use moogwai_url;
 use moogwai_backoffice\exceptions\MoogwaiException;
 use app_mintl\ProcessStep;
@@ -161,38 +162,40 @@ class ProcessTask extends DBObject implements templatable {
 
         $str = get_string_manager();
 
-        $template = new StdClass;
+        $template = new StdClass();
         $langcode = $this->get_langcode();
         $template->id = $this->id;
         $template->langflagurl = $countryflagsapi->get_cached_flag_url($langcode);
         $template->lang = $str->get_lang_name($langcode);
         $template->name = get_string("areatask", 'app_mintl');
         $statestr = get_string('taskstate'.$this->state, 'app_mintl');
+        $template->statecode = $this->state;
         $template->stateicon = $renderer->pix_icon($this->state, $statestr, 'app_mintl');
         $template->state = $statestr;
         foreach ($this->steps as $step) {
             $template->steps[] = $step->export_for_template($renderer);
         }
 
+        $cmds = '';
         $context = context_area::instance($this->area->id);
         // No action menu here. Straight command icons.
         if (has_capability('app/mintl:managestrings', $context)) {
-            $deleteurl = new moogwai_url('/app/mintl/processqueue.php', ['what' => 'delete', 'taskid' => $this->id]);
+            $deleteurl = new moogwai_url('/app/mintl/processqueue.php', ['what' => 'delete', 'taskid' => $this->id, 'sesskey' => sesskey()]);
             $pixicon = new pix_icon('t/delete', get_string('delete'), 'core');
             $cmds = html_writer::link($deleteurl, $renderer->render($pixicon), ['title' => get_string('delete'), 'class' => 'icon']);
 
             if ($this->state == 'running') {
-                $pauseurl = new moogwai_url('/app/mintl/processqueue.php', ['what' => 'pause', 'taskid' => $this->id]);
-                $pixicon = html_writer::tag('i', '', ['class' => 'fa fa-play', 'title' => get_string('pause', 'app_mintl')]);
+                $pauseurl = new moogwai_url('/app/mintl/processqueue.php', ['what' => 'pause', 'taskid' => $this->id, 'sesskey' => sesskey()]);
+                $pixicon = html_writer::tag('i', '', ['class' => 'fa fa-pause', 'title' => get_string('pause', 'app_mintl')]);
                 $cmds .= ' '.html_writer::link($pauseurl, $pixicon, ['class' => 'icon']);
             } else {
-                $resumeurl = new moogwai_url('/app/mintl/processqueue.php', ['what' => 'resume', 'taskid' => $this->id]);
+                $resumeurl = new moogwai_url('/app/mintl/processqueue.php', ['what' => 'resume', 'taskid' => $this->id, 'sesskey' => sesskey()]);
                 if ($this->state == 'init') {
                     $resumestr = get_string('start', 'app_mintl');
                 } else {
                     $resumestr = get_string('resume', 'app_mintl');
                 }
-                $pixicon = html_writer::tag('i', '', ['class' => 'fa fa-pause', 'title' => get_string('pause', 'app_mintl')]);
+                $pixicon = html_writer::tag('i', '', ['class' => 'fa fa-play', 'title' => $resumestr]);
                 $cmds .= ' '.html_writer::link($resumeurl, $pixicon, ['class' => 'icon']);
             }
         }
@@ -266,11 +269,14 @@ class ProcessTask extends DBObject implements templatable {
                 $this->save();
             } catch (Exception $ex) {
                 if ($ex instanceof MintlFatalException) {
-                    $this->record->state == 'failed';
+                    $this->record->state = 'failed';
+                } else if ($ex instanceof MintlTemporaryException) {
+                    $this->record->state = 'paused';
+                } else {
+                    throw $ex;
                 }
-                else if ($ex instanceof MintlTemporaryException) {
-                    $this->record->state == 'idle';
-                }
+                $this->timelastactivity = time();
+                $this->save();
             }
         }
     }

@@ -62,13 +62,13 @@ class task_controller extends controller_base {
         switch ($this->cmd) {
             case 'add': {
 
-                if (ProcessQueue::count_tasks() > ProcessQueue::MAXPROCESSES) {
+                if (ProcessQueue::count_tasks() >= ProcessQueue::MAXPROCESSES) {
                     return get_string('maxqueuereached', 'app_mintl', ProcessQueue::MAXPROCESSES);
                 }
 
                 $area = Area::instance_by_lang($this->data->langcode);
 
-                $rec = new StdClass;
+                $rec = new StdClass();
                 $rec->areaid = $area->id;
                 $rec->userid = $USER->id;
                 $rec->state = 'init';

@@ -82,7 +82,7 @@ class Area extends DBObject {
             if (($langcode != 'en') && !in_array($langcode, self::$SUPPORTEDAREAS)) {
                 throw new MoogwaiException("Lang code $langcode not found");
             } else {
-                $arearec = new stdClass;
+                $arearec = new StdClass();
                 $arearec->lang = $langcode;
                 $arearec->status = 0;
                 $arearec->stringscount = 0;
@@ -241,7 +241,7 @@ class Area extends DBObject {
 
     public function get_ratios() {
 
-        $ratios = new StdClass;
+        $ratios = new StdClass();
 
         if ($this->stringscount == 0) {
             $ratios->s = '0%';

@@ -27,7 +27,7 @@ require_capability('app/mintl:processarea', $appcontext);
 
 $form = new task_form($url);
 
-$returnurl = new moogwai_url('/app/mintl/index.php');
+$returnurl = new moogwai_url('/app/mintl/processqueue.php');
 
 if ($form->is_cancelled()) {
     redirect($returnurl);
@@ -36,8 +36,12 @@ if ($form->is_cancelled()) {
 if ($formdata = $form->get_data()) {
     $controller = new task_controller();
     $controller->receive('add', $formdata);
-    $msg = $controller->process();
-    redirect($returnurl, $msg);
+    $result = $controller->process();
+    // The controller returns a message string on refusal, true on success.
+    if (is_string($result)) {
+        redirect($returnurl, $result);
+    }
+    redirect($returnurl);
 }
 
 echo $OUTPUT->header();

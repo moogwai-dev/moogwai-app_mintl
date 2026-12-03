@@ -9,7 +9,6 @@ use app_mintl\steps\step_base;
  * defines a base class for language processing in Mintl
  */
 abstract class processor_base {
-
     /**  @var the processqueue we are processing for */
     protected $processqueue;
 
@@ -28,14 +27,8 @@ abstract class processor_base {
     }
 
     public function process() {
-        foreach ($processqueue) {
+        foreach ($this->processqueue as $queue) {
         }
-    }
-
-    /**
-     * perform operations to setup processing after steps
-     */
-    public function post_process() {
     }
 
     /**

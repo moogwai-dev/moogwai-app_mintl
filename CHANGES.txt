@@ -1,0 +1,10 @@
+1.0.0011 (2026-11-11) Embedded variables ({$a->name}) are now protected from DeepL (HTML entities, translated attributes) and repaired against the reference string when the language pack is checked out; string values are escaped correctly.
+1.0.0010 (2026-11-10) Load source step now reaches 100% and its bar is split between retained and not retained files, with tooltips (new process_step.stats field, upgrade 2026111001).
+1.0.0009 (2026-11-10) Manual step execution page now shows the step title, position in the task and a short description.
+1.0.0008 (2026-11-09) Process queue: completed tasks no longer hold a queue place, limit check fixed, task failure states actually saved, play/pause icons fixed and the queue screen redesigned (one card per task, CSS progress bars clamped to 100%).
+1.0.0007 (2026-11-09) Scheduling a task now returns to the process queue page, and shows a message only when the queue refuses the task.
+1.0.0006 (2026-11-09) Fixed duplicate key error when adding missing strings from the ref table (distinct rows, typed join, existence guard) and the progress counters.
+1.0.0005 (2026-11-05) Defined the missing app/mintl:export capability and replaced the Moodle-only tool/customlang:edit check by app/mintl:managestrings.
+1.0.0004 (2026-11-05) Hardened download.php: strict version and file name validation, and exceptions are now actually thrown.
+1.0.0003 (2026-11-05) Required login, sesskey and capability for processqueue.php actions, and added sesskey to task action links.
+1.0.0002 (2026-11-05) Fixed language pack md5 index update (no more duplicate lines, atomic write) and the package build step constructor.

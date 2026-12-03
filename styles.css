@@ -6,12 +6,43 @@
     margin-top: 10px;
 }
 
-.icon.mintl-step-progress {
-    width: 78px;
+.mintl-task-steps {
+    gap: 0.75rem;
 }
 
-.mintl-task:not(:first-child) {
-    margin-top: 1em;
+.mintl-task-steps .mintl-step {
+    min-width: 0;
+    flex-basis: 0;
+}
+
+.mintl-task-steps .mintl-step-name {
+    white-space: nowrap;
+}
+
+.mintl-task-steps .mintl-step-name a {
+    margin-right: 0.25rem;
+    color: #e67e22;
+}
+
+.mintl-task-steps .progress {
+    height: 0.5rem;
+}
+
+.mintl-step-current .mintl-step-name {
+    font-weight: bold;
+}
+
+.mintl-step-complete .progress-bar {
+    background-color: #27ae60;
+}
+
+.mintl-task-commands a.icon {
+    margin-left: 0.5rem;
+    color: #e67e22;
+}
+
+.mintl-task-complete {
+    opacity: 0.85;
 }
 
 .mintl-poor {

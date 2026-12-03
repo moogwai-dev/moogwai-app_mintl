@@ -4,6 +4,7 @@
 namespace app_mintl\steps;
 use app_mintl\ProcessTask;
 use app_mintl\Area;
+use app_mintl\placeholder_guard;
 use moogwai_backoffice\utilities\progress_bar;
 use moogwai_backoffice\exceptions\MoogwaiException;
 
@@ -68,10 +69,16 @@ class checkout_step extends step_base {
 // this is part of Moogwai - Private project
 
 EOF;
+            // Reference strings are used to repair the embedded variables that were altered.
+            $refs = $DB->get_records_menu('app_mintl_ref_string', ['componentid' => $component->id], '', 'stringid, original');
             $rs = $DB->get_recordset(self::PACKTABLE, ['componentid' => $component->id, 'lang' => $this->task->get_langcode()], 'stringid');
             if ($rs->valid()) {
                 foreach ($rs as $string) {
-                    $componentfilestr .= "\$string['".$string->stringid."'] = '".str_replace("'", "\\'", $string->master)."';\n";
+                    $value = $string->master;
+                    if (isset($refs[$string->stringid])) {
+                        $value = placeholder_guard::repair($refs[$string->stringid], $value);
+                    }
+                    $componentfilestr .= "\$string['".$string->stringid."'] = '".addcslashes($value, "'\\")."';\n";
                     $counter++;
                 }
             }

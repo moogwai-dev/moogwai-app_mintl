@@ -53,7 +53,7 @@ class Component extends DBObject {
                 $coreversion = $version;
             }
             if (!$oldrecord = $DB->get_record('app_mintl_component', ['name' => $plugin])) {
-                $rec = new stdClass;
+                $rec = new StdClass();
                 $rec->name = $plugin;
                 $rec->version = $version;
                 $rec->variant = '';
@@ -79,7 +79,7 @@ class Component extends DBObject {
                 continue;
             }
             if (!$oldrecord = $DB->get_record('app_mintl_component', ['name' => 'core_'.$basename])) {
-                $rec = new Stdclass;
+                $rec = new StdClass();
                 $rec->name = 'core_'.$basename;
                 $rec->version = $coreversion;
                 $rec->variant = '';
@@ -119,7 +119,7 @@ class Component extends DBObject {
         $i = 0;
         foreach ($allcomponents as $component => $unused) {
             $strings = $manager->load_component_strings($component, 'en', true, true);
-            $rec = new Stdclass;
+            $rec = new StdClass();
             if (!array_key_exists($component, $components)) {
                 throw new CodingException("Unkown component ");
             }

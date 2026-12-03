@@ -56,4 +56,15 @@ $capabilities = [
         ]
     ],
 
+    /*
+     * People having this capability will be able to export the local strings of a language
+     */
+    'app/mintl:export' => [
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_APP_MINTL_AREA,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ]
+    ],
+
 ];

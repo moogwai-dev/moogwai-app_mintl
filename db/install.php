@@ -22,7 +22,7 @@ function xmldb_app_mintl_install() {
 
     // Register app in app table.
     if (!$oldrec = $DB->get_record('app', ['component' => 'app_mintl'])) {
-        $rec = new stdClass;
+        $rec = new StdClass();
         $rec->component = 'app_mintl';
         $DB->insert_record('app', $rec);
     }

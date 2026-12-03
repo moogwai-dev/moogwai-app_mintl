@@ -17,7 +17,7 @@ class renderer extends plugin_renderer_base {
      * manually download a langpack.
      */
     public function langpacks() {
-        $template = new StdClass;
+        $template = new StdClass();
         
         return $this->output->render_from_template('app_mintl/langpacks', $template);
     }
@@ -26,7 +26,7 @@ class renderer extends plugin_renderer_base {
      * Renders an UI for allowing users to review plugin translations
      */
     public function plugin_review() {
-        $template = new StdClass;
+        $template = new StdClass();
         
         return $this->output->render_from_template('app_mintl/pluginreview', $template);
     }
@@ -35,7 +35,7 @@ class renderer extends plugin_renderer_base {
      * Renders an UI that monitors actual active tasks.
      */
     public function running_tasks() {
-        $template = new StdClass;
+        $template = new StdClass();
         
         return $this->output->render_from_template('app_mintl/pluginreview', $template);
     }

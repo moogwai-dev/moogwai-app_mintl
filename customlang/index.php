@@ -31,6 +31,7 @@ $PAGE->set_url($url);
 require_login();
 
 $systemcontext = get_system_context();
+$allowed = false;
 if (has_capability('app/mintl:managestrings', $systemcontext)) {
     // system capability superseeds everything.
     $allowed = true;
@@ -56,7 +57,7 @@ $langs = utils::get_available_languages();
 // pre-output actions
 if ($action === 'checkout') {
     require_sesskey();
-    require_capability('tool/customlang:edit', $systemcontext);
+    require_capability('app/mintl:managestrings', $systemcontext);
     if (empty($lng)) {
         throw new MoogwaiException('missingparameter');
     }

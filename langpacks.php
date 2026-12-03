@@ -46,7 +46,7 @@ $template->loginbutton = $OUTPUT->single_button($loginurl, get_string('login'));
 $countryflagsapi = new CountryFlagApi();
 
 // Base language
-$lang = new StdClass;
+$lang = new StdClass();
 $areaen = Area::instance_by_lang('en');
 $template->langen = get_string(get_string('iso6392', 'core_langconfig', null, 'en'), 'core_iso6392');
 $template->countryflagurlen = $countryflagsapi->get_cached_flag_url('en');
@@ -57,7 +57,7 @@ $template->statusen = $areaen->get_status('name');
 
 foreach (Area::$SUPPORTEDAREAS as $langcode) {
     $area = Area::instance_by_lang($langcode);
-    $langtpl = new StdClass;
+    $langtpl = new StdClass();
     $langtpl->langcode = text::strtoupper($langcode);
     $langtpl->lang = $str->get_lang_name($langcode);
     $langtpl->countryflagurl = $countryflagsapi->get_cached_flag_url($langcode);

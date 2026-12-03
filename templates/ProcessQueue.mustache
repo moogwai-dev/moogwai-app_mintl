@@ -1,32 +1,26 @@
 
 <!-- app_mintl/ProcessQueue -->
 
-<div id="process_queue" class="mintl-processes container">
+<div id="process_queue" class="mintl-processes">
     {{#tasks}}
-    <div id="mintl-process-{{id}}" class="mintl-task row">
-        <div class="col">
-            <img class="flagicon" src="{{langflagurl}}">
-        </div>
-        <div class="col">
-            {{lang}}
-        </div>
-        <div class="col">
-            {{{stateicon}}} {{state}}
-        </div>
-        <div class="col text-right pr-3">
-            {{{commands}}}
-        </div>
-        <div class="col text-right pr-3">
-            <div id="mintl-process-steps" class="mintl-task d-flex flex-row flex-start">
+    <div id="mintl-process-{{id}}" class="mintl-task mintl-task-{{statecode}} card mb-3">
+        <div class="card-body py-2">
+            <div class="mintl-task-header d-flex align-items-center">
+                <img class="flagicon mr-3" src="{{langflagurl}}" alt="">
+                <div class="mintl-task-lang font-weight-bold mr-4">{{lang}}</div>
+                <div class="mintl-task-state mr-auto">{{{stateicon}}} {{state}}</div>
+                <div class="mintl-task-commands">{{{commands}}}</div>
+            </div>
+            <div class="mintl-task-steps d-flex mt-2">
                 {{#steps}}
-                    <div class="mintl-step d-flex flex-column mr-1">
-                        <div class="mintl-step-name small">
-                            {{{skiplink}}} {{{playlink}}} {{stepname}}
-                        </div>
-                        <div class="mintl-step-progress">
-                            {{{stepprogress}}}
-                        </div>
+                <div class="mintl-step flex-fill {{#iscurrent}}mintl-step-current{{/iscurrent}} {{#iscomplete}}mintl-step-complete{{/iscomplete}}">
+                    <div class="mintl-step-name small text-truncate" title="{{stepname}}">
+                        {{{skiplink}}} {{{playlink}}} {{stepname}}
                     </div>
+                    <div class="mintl-step-bar">
+                        {{{stepprogress}}}
+                    </div>
+                </div>
                 {{/steps}}
             </div>
         </div>

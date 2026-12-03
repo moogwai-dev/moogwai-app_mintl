@@ -106,6 +106,7 @@
         <FIELD NAME="progress" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" COMMENT="Step progress in %" />
         <FIELD NAME="timestarted" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
         <FIELD NAME="timelastactivity" TYPE="int" LENGTH="11" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="stats" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Optional JSON detail of the progress (segments of the progress bar)" />
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

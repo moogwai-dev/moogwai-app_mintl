@@ -128,7 +128,7 @@ class ProcessQueue implements renderable, templatable {
      */
     public function export_for_template(renderer_base $renderer) {
 
-        $template = new StdClass;
+        $template = new StdClass();
         if (!empty($this->tasks)) {
             foreach ($this->tasks as $task) {
                 $template->tasks[] = $task->export_for_template($renderer);
@@ -138,7 +138,7 @@ class ProcessQueue implements renderable, templatable {
         }
 
         $appcontext = context_app::instance('mintl');
-        if (count($this->tasks) < self::MAXPROCESSES) {
+        if (self::count_tasks() < self::MAXPROCESSES) {
             if (has_capability('app/mintl:processarea', $appcontext)) {
                 $addtaskurl = new moogwai_url('/app/mintl/scheduletask.php');
                 $template->addtaskbutton = $renderer->single_button($addtaskurl, get_string('addtask', 'app_mintl'));
@@ -148,9 +148,14 @@ class ProcessQueue implements renderable, templatable {
         return $template;
     }
 
+    /**
+     * Counts the tasks that still hold a place in the queue. Completed tasks are kept
+     * for display but do not hold a place; failed, paused or stale tasks do, until deleted.
+     * @return int
+     */
     public static function count_tasks() {
         global $DB;
 
-        return $DB->count_records('app_mintl_process_task');
+        return $DB->count_records_select('app_mintl_process_task', ' state <> ? ', ['complete']);
     }
 }

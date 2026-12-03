@@ -17,10 +17,14 @@ use moogwai_backoffice\core\context\context_app;
 use app_mintl\Area;
 use app_mintl\Component;
 use app_mintl\ProcessQueue;
+use app_mintl\ProcessStep;
+use moogwai_backoffice\utilities\html_writer;
 use app_mintl\backoffice\task_controller;
 use app_mintl\backoffice\task_interactive_controller;
 
 $action = optional_param('what', false, PARAM_ALPHA);
+
+require_login();
 
 $url = new moogwai_url('/app/mintl/processqueue.php');
 $context = context_app::instance('mintl');
@@ -29,8 +33,14 @@ $PAGE->set_context($context);
 $PAGE->set_url($url);
 $PAGE->set_pagelayout('standard');
 
+if (!empty($action)) {
+    // Actions change data : protect against CSRF and unauthorized users.
+    require_sesskey();
+    require_capability('app/mintl:managestrings', $context);
+}
+
 // Non interactive controller process actions with no output updates.
-if (!empty($action) && has_capability('app/mintl:managestrings', $context)) {
+if (!empty($action)) {
     $controller = new task_controller();
     $controller->receive($action);
     if ($processed = $controller->process()) {
@@ -41,9 +51,23 @@ if (!empty($action) && has_capability('app/mintl:managestrings', $context)) {
 echo $OUTPUT->header();
 
 // Need intractive controller after header for progressbar updates.
-if (!empty($action) && has_capability('app/mintl:managestrings', $context)) {
+if (!empty($action)) {
     $controller = new task_interactive_controller();
     $controller->receive($action);
+
+    if ($action == 'playstep') {
+        // Tell what is being run before the (possibly long) processing output.
+        $step = ProcessStep::instance(required_param('stepid', PARAM_INT), false);
+        [$position, $count] = $step->get_position();
+        $titleinfo = (object) ['position' => $position, 'count' => $count, 'title' => $step->get_title()];
+        echo $OUTPUT->heading(get_string('steptitle', 'app_mintl', $titleinfo));
+        echo html_writer::div(
+            html_writer::tag('p', $step->get_description()).
+            html_writer::tag('p', get_string('steplang', 'app_mintl', $step->get_task()->get_langcode()), ['class' => 'small text-muted']),
+            'mintl-step-intro alert alert-info'
+        );
+    }
+
     $controller->process();
     echo $OUTPUT->continue_button($url);
     echo $OUTPUT->footer();

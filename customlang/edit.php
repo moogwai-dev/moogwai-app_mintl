@@ -53,7 +53,7 @@ if (!$allowed) {
 $PAGE->requires->js_init_call('M.app_mintl.init_editor', [], true);
 $PAGE->set_pagelayout('standard');
 $PAGE->set_context($context);
-$PAGE->navbar->add(get_string('editlangpack', 'app_mintl'), $PAGE->url);
+$PAGE->breadcrumb->add(get_string('editlangpack', 'app_mintl'), $PAGE->url);
 
 
 if (empty($lng)) {

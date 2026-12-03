@@ -52,7 +52,14 @@ class load_strings_from_source_step extends step_base {
         $components = $DB->get_records_menu('app_mintl_component', [], 'id', 'name,id');
 
         $iterator = new DirectoryIterator($this->basesourcepath);
-        $f = 0;
+        $filecount = 0;
+        foreach ($iterator as $fileinfo) {
+            if (!$fileinfo->isDot() && !$fileinfo->isDir()) {
+                $filecount++;
+            }
+        }
+        $retained = 0;
+        $skipped = 0;
         foreach ($iterator as $fileinfo) {
 
             if ($fileinfo->isDot()) {
@@ -95,6 +102,8 @@ class load_strings_from_source_step extends step_base {
             // Dump all in string table.
             if (!array_key_exists($component, $components)) {
                 echo " ... <span style=\"color:red\">Not eligible component $component.. skipping</span><br>\n";
+                $skipped++;
+                $this->report_files_progress($retained, $skipped, $filecount);
                 continue;
             }
             $componentid = $components[$component];
@@ -110,7 +119,7 @@ class load_strings_from_source_step extends step_base {
                     'lang' => $this->task->get_langcode(),
                 ];
                 if (!$oldrecord = $DB->get_record(self::DESTTABLE, $params)) {
-                    $record = new StdClass;
+                    $record = new StdClass();
                     $record->componentid = $componentid;
                     $record->lang = $this->task->get_langcode();
                     $record->stringid = $stringid;
@@ -174,27 +183,22 @@ class load_strings_from_source_step extends step_base {
             echo " Cleaning component $component ($todelete removed)<br>\n";
             $DB->execute($sql, [$componentid, $this->task->get_langcode(), $componentid]);
 
-            $progress = ($f / ($filecount + 1) * 100); // Count also the last stage.
-            if ($this->has_progressbar()) {
-                $this->progressbar->update_full($progress, get_string('processingfiles', 'app_mintl'));
-            }
-            $this->processstep->set_progress($progress);
+            $retained++;
+            $this->report_files_progress($retained, $skipped, $filecount);
         }
-
-        $f++;
 
         // Add missing keys from reftable.
         $missingsql = "
-            SELECT
+            SELECT DISTINCT
                 rs.stringid,
-                rs.componentid
+                CAST(rs.componentid AS UNSIGNED) AS componentid
             FROM
                 {app_mintl_ref_string} rs
             LEFT JOIN
                 {app_mintl_component_string} cs
             ON
                 rs.stringid = cs.stringid AND
-                rs.componentid = cs.componentid AND
+                CAST(rs.componentid AS UNSIGNED) = cs.componentid AND
                 cs.lang = ?
             WHERE
                 cs.id IS NULL
@@ -203,8 +207,17 @@ class load_strings_from_source_step extends step_base {
         if ($missingstrings->valid()) {
             $i = 0;
             foreach ($missingstrings as $missingrecord) {
+                // Ref table may hold duplicates or case variants: never insert twice a same key.
+                $keyparams = [
+                    'componentid' => $missingrecord->componentid,
+                    'stringid' => $missingrecord->stringid,
+                    'lang' => $this->task->get_langcode(),
+                ];
+                if ($DB->record_exists(self::DESTTABLE, $keyparams)) {
+                    continue;
+                }
                 // Add missing strings to be resolved.
-                $record = new StdClass;
+                $record = new StdClass();
                 $record->lang = $this->task->get_langcode();
                 $record->componentid = $missingrecord->componentid;
                 $record->stringid = $missingrecord->stringid;
@@ -221,14 +234,29 @@ class load_strings_from_source_step extends step_base {
             $missingstrings->close();
         }
 
-        $progress = ($f / ($filecount + 1) * 100); // Count also the last stage.
-        if ($this->has_progressbar()) {
-            $this->progressbar->update_full($progress, get_string('processingfiles', 'app_mintl'));
-        }
-        $this->processstep->set_progress($progress); // Should be 100.
+        // All files are processed, whatever their status : the bar is full.
+        $this->report_files_progress($retained, $skipped, $filecount, true);
 
         $this->task->update_area();
         $this->task->get_area()->set_status(Area::PREPARED);
+    }
+
+    /**
+     * Publishes the progress of the file processing : the whole bar stands for all the files
+     * of the source, split between retained files and files that are not eligible components.
+     * @param int $retained files loaded
+     * @param int $skipped files ignored
+     * @param int $total all files of the source
+     * @param bool $final force 100%
+     */
+    protected function report_files_progress($retained, $skipped, $total, $final = false) {
+        $total = max(1, $total);
+        $progress = $final ? 100 : min(99, (int) floor(($retained + $skipped) / $total * 100));
+        if ($this->has_progressbar()) {
+            $this->progressbar->update_full($progress, get_string('processingfiles', 'app_mintl'));
+        }
+        $this->processstep->set_stats($total, [['retained', $retained], ['skipped', $skipped]]);
+        $this->processstep->set_progress($progress);
     }
 
     /**

@@ -47,7 +47,7 @@ class CountryFlagApi {
         $fs = get_file_storage();
         $context = context_app::instance('mintl');
 
-        $filerec = new StdClass;
+        $filerec = new StdClass();
         $filerec->contextid = $context->id;
         $filerec->component = 'app_mintl';
         $filerec->filearea = 'flags';

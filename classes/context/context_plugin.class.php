@@ -9,6 +9,7 @@ use StdClass;
 use moogwai_url;
 use moogwai_backoffice\exceptions\CodingException;
 use moogwai_backoffice\core\context\context;
+use moogwai_backoffice\core\context\context_custom;
 use moogwai_backoffice\core\context\context_helper;
 
 /**
@@ -16,26 +17,13 @@ use moogwai_backoffice\core\context\context_helper;
  *
  * @package   app_mintl
  */
-class context_plugin extends context {
+class context_plugin extends context_custom {
 
-    // Do not use 'contextlevel' as context uses it to access internal _contextlevel.
-    protected $localcontextlevel;
+    /** @var string Component defining the level. */
+    const COMPONENT = 'app_mintl';
 
-    /**
-     * Please use context_user::instance($userid) if you need the instance of context.
-     * Alternatively if you know only the context id use context::instance_by_id($contextid)
-     *
-     * @param stdClass $record
-     */
-    protected function __construct(stdClass $record) {
-        parent::__construct($record);
-
-        $this->localcontextlevel = context_helper::get_context_level('app_mintl', 'plugin');
-
-        if ($record->contextlevel != $this->localcontextlevel->contextlevel) {
-            throw new CodingException('Invalid $record->contextlevel in context_user constructor.');
-        }
-    }
+    /** @var string Level name in the component's db/context.php. */
+    const LEVELNAME = 'plugin';
 
     /**
      * Returns human readable context level name.
@@ -106,133 +94,4 @@ class context_plugin extends context {
             $params + ['level' => $this->localcontextlevel->contextlevel], $sort);
     }
 
-    /**
-     * Returns user context instance.
-     *
-     * @static
-     * @param int $storeid id from {user} table
-     * @param int $strictness
-     * @return context_user context instance
-     */
-    public static function instance($componentid, $strictness = MUST_EXIST) {
-        global $DB;
-
-        $contextlevel = context_helper::get_context_level('app_mintl', 'plugin');
-
-        if ($context = context::cache_get($contextlevel->contextlevel, $componentid)) {
-            return $context;
-        }
-
-        if (!$record = $DB->get_record('context', ['contextlevel' => $contextlevel->contextlevel, 'instanceid' => $componentid])) {
-            if ($component = $DB->get_record('app_mintl_component', ['id' => $componentid, 'deleted' => 0], 'id', $strictness)) {
-                $record = context::insert_context_record($contextlevel->contextlevel, $componentid, '/'.SYSCONTEXTID);
-            }
-        }
-
-        if ($record) {
-            $context = new context_plugin($record);
-            context::cache_add($context);
-            return $context;
-        }
-
-        return false;
-    }
-
-    /**
-     * Create missing context instances at user context level
-     * @static
-     */
-    protected static function create_level_instances() {
-        global $DB;
-
-        $contextlevel = context_helper::get_context_level('app_mintl', 'plugin');
-
-        $sql = "
-            SELECT
-                ".$contextlevel->contextlevel.",
-                c.id
-            FROM
-                {app_mintl_component} c
-            WHERE
-                c.deleted = 0 AND
-                NOT EXISTS (
-                    SELECT
-                        'x'
-                    FROM
-                        {context} ctx
-                    WHERE
-                        c.id = ctx.instanceid AND
-                        ctx.contextlevel = ".$contextlevel->contextlevel."
-                )
-        ";
-        $contextdata = $DB->get_recordset_sql($sql);
-        foreach ($contextdata as $context) {
-            $parentcontext = $DB->get_record('context', ['contextlevel' => CONTEXT_APP_MINTL_AREA, 'instanceid' => $context->parentid]);
-            context::insert_context_record($contextlevel->contextlevel, $context->id, $parentcontext->path);
-        }
-        $contextdata->close();
-    }
-
-    /**
-     * Returns sql necessary for purging of stale context instances.
-     *
-     * @static
-     * @return string cleanup SQL
-     */
-    public static function get_cleanup_sql() {
-
-        $contextlevel = context_helper::get_context_level('app_mintl', 'plugin');
-
-        $sql = "
-            SELECT
-                ctx.*
-            FROM
-                {context} ctx
-            LEFT OUTER JOIN
-                {app_mintl_component} c
-            ON
-                (ctx.instanceid = c.id AND
-                c.deleted = 0)
-            WHERE
-                c.id IS NULL AND
-                ctx.contextlevel = ".$contextlevel->contextlevel."
-               ";
-
-        return $sql;
-    }
-
-    /**
-     * Rebuild context paths and depths at user context level.
-     *
-     * @static
-     * @param bool $force
-     */
-    protected static function build_paths($force) {
-        global $DB;
-
-        $contextlevel = context_helper::get_context_level('app_mintl', 'plugin');
-
-        // First update normal users.
-        $path = $DB->sql_concat('?', 'id');
-        $pathstart = '/' . SYSCONTEXTID . '/';
-        $params = [$pathstart];
-
-        if ($force) {
-            $where = "depth <> 3 OR path IS NULL OR path <> ({$path})";
-            $params[] = $pathstart;
-        } else {
-            $where = "depth = 0 OR path IS NULL";
-        }
-
-        $sql = "
-            UPDATE
-                {context}
-            SET
-                depth = 3,
-                path = {$path}
-            WHERE
-                contextlevel = " . $contextlevel->contextlevel . " AND
-                ($where)";
-        $DB->execute($sql, $params);
-    }
 }
